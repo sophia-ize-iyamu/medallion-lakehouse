@@ -1,0 +1,16 @@
+{
+  "trips": {
+    "table": "bronze.trips_raw",
+    "skipped": false,
+    "rows_added": 2964624
+  },
+  "zones": {
+    "table": "bronze.zones_raw",
+    "skipped": false,
+    "rows_added": 265
+  },
+  "rows": {
+    "bronze.trips_raw": 2964624,
+    "bronze.zones_raw": 265
+  }
+}

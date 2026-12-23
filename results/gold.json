@@ -1,0 +1,34 @@
+{
+  "rows": {
+    "gold.fact_trip": 2926127,
+    "gold.dim_zone": 265,
+    "gold.dim_date": 31,
+    "gold.dim_payment_type": 7,
+    "gold.dim_vendor": 4,
+    "gold.dim_rate_code": 7,
+    "gold.agg_daily_zone_revenue": 6930,
+    "gold.agg_hourly_demand": 168,
+    "gold.agg_borough_flows": 60
+  },
+  "fact_trips_kept": 2895461,
+  "fact_revenue_kept": 79520105.49,
+  "reversed_trips": 30666,
+  "aggregate_checks": {
+    "gold.agg_daily_zone_revenue": {
+      "trips": 2895461,
+      "fact_trips_kept": 2895461,
+      "equal": true
+    },
+    "gold.agg_hourly_demand": {
+      "trips": 2895461,
+      "fact_trips_kept": 2895461,
+      "equal": true
+    },
+    "gold.agg_borough_flows": {
+      "trips": 2895461,
+      "fact_trips_kept": 2895461,
+      "equal": true
+    }
+  },
+  "zone_key_orphans": 0
+}

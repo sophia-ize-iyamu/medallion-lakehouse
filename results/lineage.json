@@ -1,0 +1,1096 @@
+{
+  "edges": [
+    {
+      "output": "silver.trips.trip_id",
+      "inputFields": [
+        "bronze.trips_raw.Airport_fee",
+        "bronze.trips_raw.DOLocationID",
+        "bronze.trips_raw.PULocationID",
+        "bronze.trips_raw.RatecodeID",
+        "bronze.trips_raw.VendorID",
+        "bronze.trips_raw.congestion_surcharge",
+        "bronze.trips_raw.extra",
+        "bronze.trips_raw.fare_amount",
+        "bronze.trips_raw.improvement_surcharge",
+        "bronze.trips_raw.mta_tax",
+        "bronze.trips_raw.passenger_count",
+        "bronze.trips_raw.payment_type",
+        "bronze.trips_raw.store_and_fwd_flag",
+        "bronze.trips_raw.tip_amount",
+        "bronze.trips_raw.tolls_amount",
+        "bronze.trips_raw.total_amount",
+        "bronze.trips_raw.tpep_dropoff_datetime",
+        "bronze.trips_raw.tpep_pickup_datetime",
+        "bronze.trips_raw.trip_distance"
+      ],
+      "transformationDescription": "sha2(concat_ws('|', COALESCE(CAST(VendorID AS STRING), 'null'), COALESCE(CAST(tpep_pickup_datetime AS STRING), 'null'), COALESCE(CAST(tpep_dropoff_datetime AS STRING), 'null'), COALESCE(CAST(passenger_count AS STRING), 'null'), COALESCE(CAST(trip_distance AS STRING), 'null'), COALESCE(CAST(RatecodeID AS STRING), 'null'), COALESCE(CAST(store_and_fwd_flag AS STRING), 'null'), COALESCE(CAST(PULocationID AS STRING), 'null'), COALESCE(CAST(DOLocationID AS STRING), 'null'), COALESCE(CAST(payment_type AS STRING), 'null'), COALESCE(CAST(fare_amount AS STRING), 'null'), COALESCE(CAST(extra AS STRING), 'null'), COALESCE(CAST(mta_tax AS STRING), 'null'), COALESCE(CAST(tip_amount AS STRING), 'null'), COALESCE(CAST(tolls_amount AS STRING), 'null'), COALESCE(CAST(improvement_surcharge AS STRING), 'null'), COALESCE(CAST(total_amount AS STRING), 'null'), COALESCE(CAST(congestion_surcharge AS STRING), 'null'), COALESCE(CAST(Airport_fee AS STRING), 'null')), 256)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.vendor_id",
+      "inputFields": [
+        "bronze.trips_raw.VendorID"
+      ],
+      "transformationDescription": "CAST(VendorID AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.pickup_ts",
+      "inputFields": [
+        "bronze.trips_raw.tpep_pickup_datetime"
+      ],
+      "transformationDescription": "CAST(tpep_pickup_datetime AS TIMESTAMP_NTZ)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.dropoff_ts",
+      "inputFields": [
+        "bronze.trips_raw.tpep_dropoff_datetime"
+      ],
+      "transformationDescription": "CAST(tpep_dropoff_datetime AS TIMESTAMP_NTZ)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.pickup_date",
+      "inputFields": [
+        "bronze.trips_raw.tpep_pickup_datetime"
+      ],
+      "transformationDescription": "CAST(tpep_pickup_datetime AS DATE)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.pickup_hour",
+      "inputFields": [
+        "bronze.trips_raw.tpep_pickup_datetime"
+      ],
+      "transformationDescription": "HOUR(tpep_pickup_datetime)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.trip_minutes",
+      "inputFields": [
+        "bronze.trips_raw.tpep_dropoff_datetime",
+        "bronze.trips_raw.tpep_pickup_datetime"
+      ],
+      "transformationDescription": "ROUND(TIMESTAMPDIFF(SECOND, tpep_pickup_datetime, tpep_dropoff_datetime) / 60.0, 2)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.passenger_count",
+      "inputFields": [
+        "bronze.trips_raw.passenger_count"
+      ],
+      "transformationDescription": "CAST(passenger_count AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.trip_distance_mi",
+      "inputFields": [
+        "bronze.trips_raw.trip_distance"
+      ],
+      "transformationDescription": "CAST(trip_distance AS DOUBLE)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.rate_code_id",
+      "inputFields": [
+        "bronze.trips_raw.RatecodeID"
+      ],
+      "transformationDescription": "CAST(RatecodeID AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.store_and_fwd",
+      "inputFields": [
+        "bronze.trips_raw.store_and_fwd_flag"
+      ],
+      "transformationDescription": "CASE UPPER(TRIM(store_and_fwd_flag)) WHEN 'Y' THEN TRUE WHEN 'N' THEN FALSE END",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.pu_location_id",
+      "inputFields": [
+        "bronze.trips_raw.PULocationID"
+      ],
+      "transformationDescription": "CAST(PULocationID AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.do_location_id",
+      "inputFields": [
+        "bronze.trips_raw.DOLocationID"
+      ],
+      "transformationDescription": "CAST(DOLocationID AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.payment_type",
+      "inputFields": [
+        "bronze.trips_raw.payment_type"
+      ],
+      "transformationDescription": "CAST(payment_type AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.is_flex_fare",
+      "inputFields": [
+        "bronze.trips_raw.payment_type"
+      ],
+      "transformationDescription": "COALESCE(CAST(payment_type AS INT) = 0, FALSE)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.fare_amount",
+      "inputFields": [
+        "bronze.trips_raw.fare_amount"
+      ],
+      "transformationDescription": "CAST(fare_amount AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.extra_reported",
+      "inputFields": [
+        "bronze.trips_raw.extra"
+      ],
+      "transformationDescription": "CAST(extra AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.extra",
+      "inputFields": [
+        "bronze.trips_raw.Airport_fee",
+        "bronze.trips_raw.congestion_surcharge",
+        "bronze.trips_raw.extra",
+        "bronze.trips_raw.fare_amount",
+        "bronze.trips_raw.improvement_surcharge",
+        "bronze.trips_raw.mta_tax",
+        "bronze.trips_raw.tip_amount",
+        "bronze.trips_raw.tolls_amount",
+        "bronze.trips_raw.total_amount"
+      ],
+      "transformationDescription": "CASE WHEN (CAST(total_amount AS DECIMAL(10,2)) = (COALESCE(CAST(fare_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(extra AS DECIMAL(10,2)), 0) + COALESCE(CAST(mta_tax AS DECIMAL(10,2)), 0) + COALESCE(CAST(tip_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(tolls_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(improvement_surcharge AS DECIMAL(10,2)), 0)) AND CAST(total_amount AS DECIMAL(10,2)) <> (COALESCE(CAST(fare_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(extra AS DECIMAL(10,2)), 0) + COALESCE(CAST(mta_tax AS DECIMAL(10,2)), 0) + COALESCE(CAST(tip_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(tolls_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(improvement_surcharge AS DECIMAL(10,2)), 0) + COALESCE(CAST(congestion_surcharge AS DECIMAL(10,2)), 0) + COALESCE(CAST(Airport_fee AS DECIMAL(10,2)), 0))) THEN CAST(CAST(extra AS DECIMAL(10,2)) - (COALESCE(CAST(congestion_surcharge AS DECIMAL(10,2)), 0) + COALESCE(CAST(Airport_fee AS DECIMAL(10,2)), 0)) AS DECIMAL(10,2)) ELSE CAST(extra AS DECIMAL(10,2)) END",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.surcharges_in_extra",
+      "inputFields": [
+        "bronze.trips_raw.Airport_fee",
+        "bronze.trips_raw.congestion_surcharge",
+        "bronze.trips_raw.extra",
+        "bronze.trips_raw.fare_amount",
+        "bronze.trips_raw.improvement_surcharge",
+        "bronze.trips_raw.mta_tax",
+        "bronze.trips_raw.tip_amount",
+        "bronze.trips_raw.tolls_amount",
+        "bronze.trips_raw.total_amount"
+      ],
+      "transformationDescription": "COALESCE((CAST(total_amount AS DECIMAL(10,2)) = (COALESCE(CAST(fare_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(extra AS DECIMAL(10,2)), 0) + COALESCE(CAST(mta_tax AS DECIMAL(10,2)), 0) + COALESCE(CAST(tip_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(tolls_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(improvement_surcharge AS DECIMAL(10,2)), 0)) AND CAST(total_amount AS DECIMAL(10,2)) <> (COALESCE(CAST(fare_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(extra AS DECIMAL(10,2)), 0) + COALESCE(CAST(mta_tax AS DECIMAL(10,2)), 0) + COALESCE(CAST(tip_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(tolls_amount AS DECIMAL(10,2)), 0) + COALESCE(CAST(improvement_surcharge AS DECIMAL(10,2)), 0) + COALESCE(CAST(congestion_surcharge AS DECIMAL(10,2)), 0) + COALESCE(CAST(Airport_fee AS DECIMAL(10,2)), 0))), FALSE)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.mta_tax",
+      "inputFields": [
+        "bronze.trips_raw.mta_tax"
+      ],
+      "transformationDescription": "CAST(mta_tax AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.tip_amount",
+      "inputFields": [
+        "bronze.trips_raw.tip_amount"
+      ],
+      "transformationDescription": "CAST(tip_amount AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.tolls_amount",
+      "inputFields": [
+        "bronze.trips_raw.tolls_amount"
+      ],
+      "transformationDescription": "CAST(tolls_amount AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.improvement_surcharge",
+      "inputFields": [
+        "bronze.trips_raw.improvement_surcharge"
+      ],
+      "transformationDescription": "CAST(improvement_surcharge AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.congestion_surcharge",
+      "inputFields": [
+        "bronze.trips_raw.congestion_surcharge"
+      ],
+      "transformationDescription": "CAST(congestion_surcharge AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.airport_fee",
+      "inputFields": [
+        "bronze.trips_raw.Airport_fee"
+      ],
+      "transformationDescription": "CAST(Airport_fee AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.total_amount",
+      "inputFields": [
+        "bronze.trips_raw.total_amount"
+      ],
+      "transformationDescription": "CAST(total_amount AS DECIMAL(10,2))",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.source_file",
+      "inputFields": [
+        "bronze.trips_raw._source_file"
+      ],
+      "transformationDescription": "_source_file",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "silver.trips.batch_id",
+      "inputFields": [
+        "bronze.trips_raw._batch_id"
+      ],
+      "transformationDescription": "_batch_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "silver.zones.location_id",
+      "inputFields": [
+        "bronze.zones_raw.LocationID"
+      ],
+      "transformationDescription": "CAST(LocationID AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.zones.borough",
+      "inputFields": [
+        "bronze.zones_raw.Borough"
+      ],
+      "transformationDescription": "NULLIF(TRIM(Borough), 'N/A')",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.zones.zone",
+      "inputFields": [
+        "bronze.zones_raw.Zone"
+      ],
+      "transformationDescription": "NULLIF(TRIM(Zone), 'N/A')",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.zones.service_zone",
+      "inputFields": [
+        "bronze.zones_raw.service_zone"
+      ],
+      "transformationDescription": "NULLIF(TRIM(service_zone), 'N/A')",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.is_reversed",
+      "inputFields": [
+        "silver.trips.vendor_id",
+        "silver.trips.pickup_ts",
+        "silver.trips.dropoff_ts",
+        "silver.trips.pu_location_id",
+        "silver.trips.do_location_id",
+        "silver.trips.total_amount"
+      ],
+      "transformationDescription": "a negative-total row with the same keys and the negated total exists",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "silver.trips.dq_warnings",
+      "inputFields": [],
+      "transformationDescription": "names of the expect rules the row failed",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.fact_trip.trip_id",
+      "inputFields": [
+        "silver.trips.trip_id"
+      ],
+      "transformationDescription": "trip_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.date_key",
+      "inputFields": [
+        "silver.trips.pickup_date"
+      ],
+      "transformationDescription": "CAST(date_format(pickup_date, 'yyyyMMdd') AS INT)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.fact_trip.pickup_hour",
+      "inputFields": [
+        "silver.trips.pickup_hour"
+      ],
+      "transformationDescription": "pickup_hour",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.pu_zone_key",
+      "inputFields": [
+        "silver.trips.pu_location_id"
+      ],
+      "transformationDescription": "pu_location_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.do_zone_key",
+      "inputFields": [
+        "silver.trips.do_location_id"
+      ],
+      "transformationDescription": "do_location_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.vendor_key",
+      "inputFields": [
+        "silver.trips.vendor_id"
+      ],
+      "transformationDescription": "vendor_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.payment_type_key",
+      "inputFields": [
+        "silver.trips.payment_type"
+      ],
+      "transformationDescription": "payment_type",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.rate_code_key",
+      "inputFields": [
+        "silver.trips.rate_code_id"
+      ],
+      "transformationDescription": "COALESCE(rate_code_id, 99)",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.fact_trip.passenger_count",
+      "inputFields": [
+        "silver.trips.passenger_count"
+      ],
+      "transformationDescription": "passenger_count",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.trip_distance_mi",
+      "inputFields": [
+        "silver.trips.trip_distance_mi"
+      ],
+      "transformationDescription": "trip_distance_mi",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.trip_minutes",
+      "inputFields": [
+        "silver.trips.trip_minutes"
+      ],
+      "transformationDescription": "trip_minutes",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.fare_amount",
+      "inputFields": [
+        "silver.trips.fare_amount"
+      ],
+      "transformationDescription": "fare_amount",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.tip_amount",
+      "inputFields": [
+        "silver.trips.tip_amount"
+      ],
+      "transformationDescription": "tip_amount",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.tolls_amount",
+      "inputFields": [
+        "silver.trips.tolls_amount"
+      ],
+      "transformationDescription": "tolls_amount",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.total_amount",
+      "inputFields": [
+        "silver.trips.total_amount"
+      ],
+      "transformationDescription": "total_amount",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.is_flex_fare",
+      "inputFields": [
+        "silver.trips.is_flex_fare"
+      ],
+      "transformationDescription": "is_flex_fare",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.fact_trip.is_reversed",
+      "inputFields": [
+        "silver.trips.is_reversed"
+      ],
+      "transformationDescription": "is_reversed",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_zone.zone_key",
+      "inputFields": [
+        "silver.zones.location_id"
+      ],
+      "transformationDescription": "location_id",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_zone.borough",
+      "inputFields": [
+        "silver.zones.borough"
+      ],
+      "transformationDescription": "borough",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_zone.zone",
+      "inputFields": [
+        "silver.zones.zone"
+      ],
+      "transformationDescription": "zone",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_zone.service_zone",
+      "inputFields": [
+        "silver.zones.service_zone"
+      ],
+      "transformationDescription": "service_zone",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_date.date_key",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "date_key",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.dim_date.date",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "to_date(CAST(date_key AS STRING), 'yyyyMMdd')",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_date.day_of_week",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "((dayofweek(to_date(CAST(date_key AS STRING), 'yyyyMMdd')) + 5) % 7) + 1",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_date.day_name",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "date_format(to_date(CAST(date_key AS STRING), 'yyyyMMdd'), 'EEEE')",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_date.is_weekend",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "((dayofweek(to_date(CAST(date_key AS STRING), 'yyyyMMdd')) + 5) % 7) + 1 >= 6",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_payment_type.payment_type_key",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_payment_type.payment_type",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_vendor.vendor_key",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_vendor.vendor_name",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_rate_code.rate_code_key",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.dim_rate_code.rate_code",
+      "inputFields": [],
+      "transformationDescription": "constant from the TLC data dictionary",
+      "transformationType": "TRANSFORMATION"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.date_key",
+      "inputFields": [
+        "gold.fact_trip.date_key"
+      ],
+      "transformationDescription": "f.date_key",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.pu_zone_key",
+      "inputFields": [
+        "gold.fact_trip.pu_zone_key"
+      ],
+      "transformationDescription": "f.pu_zone_key",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.borough",
+      "inputFields": [
+        "gold.dim_zone.borough"
+      ],
+      "transformationDescription": "z.borough",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.zone",
+      "inputFields": [
+        "gold.dim_zone.zone"
+      ],
+      "transformationDescription": "z.zone",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.trips",
+      "inputFields": [
+        "gold.fact_trip.trip_id"
+      ],
+      "transformationDescription": "COUNT(f.trip_id)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.revenue",
+      "inputFields": [
+        "gold.fact_trip.total_amount"
+      ],
+      "transformationDescription": "SUM(f.total_amount)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.avg_fare",
+      "inputFields": [
+        "gold.fact_trip.fare_amount"
+      ],
+      "transformationDescription": "ROUND(AVG(f.fare_amount), 2)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.avg_distance_mi",
+      "inputFields": [
+        "gold.fact_trip.trip_distance_mi"
+      ],
+      "transformationDescription": "ROUND(AVG(f.trip_distance_mi), 2)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_daily_zone_revenue.card_tip_rate",
+      "inputFields": [
+        "gold.fact_trip.fare_amount",
+        "gold.fact_trip.payment_type_key",
+        "gold.fact_trip.tip_amount"
+      ],
+      "transformationDescription": "ROUND(try_divide(SUM(CASE WHEN f.payment_type_key = 1 THEN f.tip_amount END), SUM(CASE WHEN f.payment_type_key = 1 THEN f.fare_amount END)), 4)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_hourly_demand.day_of_week",
+      "inputFields": [
+        "gold.dim_date.day_of_week"
+      ],
+      "transformationDescription": "d.day_of_week",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_hourly_demand.day_name",
+      "inputFields": [
+        "gold.dim_date.day_name"
+      ],
+      "transformationDescription": "d.day_name",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_hourly_demand.pickup_hour",
+      "inputFields": [
+        "gold.fact_trip.pickup_hour"
+      ],
+      "transformationDescription": "f.pickup_hour",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_hourly_demand.trips",
+      "inputFields": [
+        "gold.fact_trip.trip_id"
+      ],
+      "transformationDescription": "COUNT(f.trip_id)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_hourly_demand.avg_minutes",
+      "inputFields": [
+        "gold.fact_trip.trip_minutes"
+      ],
+      "transformationDescription": "ROUND(AVG(f.trip_minutes), 2)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_hourly_demand.avg_mph",
+      "inputFields": [
+        "gold.fact_trip.trip_distance_mi",
+        "gold.fact_trip.trip_minutes"
+      ],
+      "transformationDescription": "ROUND(try_divide(SUM(f.trip_distance_mi), SUM(f.trip_minutes) / 60), 2)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_borough_flows.pu_borough",
+      "inputFields": [
+        "gold.dim_zone.borough"
+      ],
+      "transformationDescription": "pz.borough",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_borough_flows.do_borough",
+      "inputFields": [
+        "gold.dim_zone.borough"
+      ],
+      "transformationDescription": "dz.borough",
+      "transformationType": "IDENTITY"
+    },
+    {
+      "output": "gold.agg_borough_flows.trips",
+      "inputFields": [
+        "gold.fact_trip.trip_id"
+      ],
+      "transformationDescription": "COUNT(f.trip_id)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_borough_flows.revenue",
+      "inputFields": [
+        "gold.fact_trip.total_amount"
+      ],
+      "transformationDescription": "SUM(f.total_amount)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_borough_flows.avg_fare",
+      "inputFields": [
+        "gold.fact_trip.fare_amount"
+      ],
+      "transformationDescription": "ROUND(AVG(f.fare_amount), 2)",
+      "transformationType": "AGGREGATION"
+    },
+    {
+      "output": "gold.agg_borough_flows.avg_minutes",
+      "inputFields": [
+        "gold.fact_trip.trip_minutes"
+      ],
+      "transformationDescription": "ROUND(AVG(f.trip_minutes), 2)",
+      "transformationType": "AGGREGATION"
+    }
+  ],
+  "indirect": [
+    {
+      "table": "gold.agg_daily_zone_revenue",
+      "subtype": "JOIN",
+      "inputFields": [
+        "gold.dim_zone.zone_key",
+        "gold.fact_trip.pu_zone_key"
+      ]
+    },
+    {
+      "table": "gold.agg_daily_zone_revenue",
+      "subtype": "FILTER",
+      "inputFields": [
+        "gold.fact_trip.is_reversed"
+      ],
+      "transformationDescription": "NOT f.is_reversed"
+    },
+    {
+      "table": "gold.agg_daily_zone_revenue",
+      "subtype": "GROUP_BY",
+      "inputFields": [
+        "gold.dim_zone.borough",
+        "gold.dim_zone.zone",
+        "gold.fact_trip.date_key",
+        "gold.fact_trip.pu_zone_key"
+      ]
+    },
+    {
+      "table": "gold.agg_hourly_demand",
+      "subtype": "JOIN",
+      "inputFields": [
+        "gold.dim_date.date_key",
+        "gold.fact_trip.date_key"
+      ]
+    },
+    {
+      "table": "gold.agg_hourly_demand",
+      "subtype": "FILTER",
+      "inputFields": [
+        "gold.fact_trip.is_reversed"
+      ],
+      "transformationDescription": "NOT f.is_reversed"
+    },
+    {
+      "table": "gold.agg_hourly_demand",
+      "subtype": "GROUP_BY",
+      "inputFields": [
+        "gold.dim_date.day_name",
+        "gold.dim_date.day_of_week",
+        "gold.fact_trip.pickup_hour"
+      ]
+    },
+    {
+      "table": "gold.agg_borough_flows",
+      "subtype": "JOIN",
+      "inputFields": [
+        "gold.dim_zone.zone_key",
+        "gold.fact_trip.do_zone_key",
+        "gold.fact_trip.pu_zone_key"
+      ]
+    },
+    {
+      "table": "gold.agg_borough_flows",
+      "subtype": "FILTER",
+      "inputFields": [
+        "gold.fact_trip.is_reversed"
+      ],
+      "transformationDescription": "NOT f.is_reversed"
+    },
+    {
+      "table": "gold.agg_borough_flows",
+      "subtype": "GROUP_BY",
+      "inputFields": [
+        "gold.dim_zone.borough"
+      ]
+    }
+  ],
+  "bronze_to_gold": {
+    "gold.fact_trip.trip_id": [
+      "bronze.trips_raw.Airport_fee",
+      "bronze.trips_raw.DOLocationID",
+      "bronze.trips_raw.PULocationID",
+      "bronze.trips_raw.RatecodeID",
+      "bronze.trips_raw.VendorID",
+      "bronze.trips_raw.congestion_surcharge",
+      "bronze.trips_raw.extra",
+      "bronze.trips_raw.fare_amount",
+      "bronze.trips_raw.improvement_surcharge",
+      "bronze.trips_raw.mta_tax",
+      "bronze.trips_raw.passenger_count",
+      "bronze.trips_raw.payment_type",
+      "bronze.trips_raw.store_and_fwd_flag",
+      "bronze.trips_raw.tip_amount",
+      "bronze.trips_raw.tolls_amount",
+      "bronze.trips_raw.total_amount",
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime",
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.fact_trip.date_key": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.fact_trip.pickup_hour": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.fact_trip.pu_zone_key": [
+      "bronze.trips_raw.PULocationID"
+    ],
+    "gold.fact_trip.do_zone_key": [
+      "bronze.trips_raw.DOLocationID"
+    ],
+    "gold.fact_trip.vendor_key": [
+      "bronze.trips_raw.VendorID"
+    ],
+    "gold.fact_trip.payment_type_key": [
+      "bronze.trips_raw.payment_type"
+    ],
+    "gold.fact_trip.rate_code_key": [
+      "bronze.trips_raw.RatecodeID"
+    ],
+    "gold.fact_trip.passenger_count": [
+      "bronze.trips_raw.passenger_count"
+    ],
+    "gold.fact_trip.trip_distance_mi": [
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.fact_trip.trip_minutes": [
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.fact_trip.fare_amount": [
+      "bronze.trips_raw.fare_amount"
+    ],
+    "gold.fact_trip.tip_amount": [
+      "bronze.trips_raw.tip_amount"
+    ],
+    "gold.fact_trip.tolls_amount": [
+      "bronze.trips_raw.tolls_amount"
+    ],
+    "gold.fact_trip.total_amount": [
+      "bronze.trips_raw.total_amount"
+    ],
+    "gold.fact_trip.is_flex_fare": [
+      "bronze.trips_raw.payment_type"
+    ],
+    "gold.fact_trip.is_reversed": [
+      "bronze.trips_raw.DOLocationID",
+      "bronze.trips_raw.PULocationID",
+      "bronze.trips_raw.VendorID",
+      "bronze.trips_raw.total_amount",
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_zone.zone_key": [
+      "bronze.zones_raw.LocationID"
+    ],
+    "gold.dim_zone.borough": [
+      "bronze.zones_raw.Borough"
+    ],
+    "gold.dim_zone.zone": [
+      "bronze.zones_raw.Zone"
+    ],
+    "gold.dim_zone.service_zone": [
+      "bronze.zones_raw.service_zone"
+    ],
+    "gold.dim_date.date_key": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_date.date": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_date.day_of_week": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_date.day_name": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_date.is_weekend": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.dim_payment_type.payment_type_key": [],
+    "gold.dim_payment_type.payment_type": [],
+    "gold.dim_vendor.vendor_key": [],
+    "gold.dim_vendor.vendor_name": [],
+    "gold.dim_rate_code.rate_code_key": [],
+    "gold.dim_rate_code.rate_code": [],
+    "gold.agg_daily_zone_revenue.date_key": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.agg_daily_zone_revenue.pu_zone_key": [
+      "bronze.trips_raw.PULocationID"
+    ],
+    "gold.agg_daily_zone_revenue.borough": [
+      "bronze.zones_raw.Borough"
+    ],
+    "gold.agg_daily_zone_revenue.zone": [
+      "bronze.zones_raw.Zone"
+    ],
+    "gold.agg_daily_zone_revenue.trips": [
+      "bronze.trips_raw.Airport_fee",
+      "bronze.trips_raw.DOLocationID",
+      "bronze.trips_raw.PULocationID",
+      "bronze.trips_raw.RatecodeID",
+      "bronze.trips_raw.VendorID",
+      "bronze.trips_raw.congestion_surcharge",
+      "bronze.trips_raw.extra",
+      "bronze.trips_raw.fare_amount",
+      "bronze.trips_raw.improvement_surcharge",
+      "bronze.trips_raw.mta_tax",
+      "bronze.trips_raw.passenger_count",
+      "bronze.trips_raw.payment_type",
+      "bronze.trips_raw.store_and_fwd_flag",
+      "bronze.trips_raw.tip_amount",
+      "bronze.trips_raw.tolls_amount",
+      "bronze.trips_raw.total_amount",
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime",
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.agg_daily_zone_revenue.revenue": [
+      "bronze.trips_raw.total_amount"
+    ],
+    "gold.agg_daily_zone_revenue.avg_fare": [
+      "bronze.trips_raw.fare_amount"
+    ],
+    "gold.agg_daily_zone_revenue.avg_distance_mi": [
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.agg_daily_zone_revenue.card_tip_rate": [
+      "bronze.trips_raw.fare_amount",
+      "bronze.trips_raw.payment_type",
+      "bronze.trips_raw.tip_amount"
+    ],
+    "gold.agg_hourly_demand.day_of_week": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.agg_hourly_demand.day_name": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.agg_hourly_demand.pickup_hour": [
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.agg_hourly_demand.trips": [
+      "bronze.trips_raw.Airport_fee",
+      "bronze.trips_raw.DOLocationID",
+      "bronze.trips_raw.PULocationID",
+      "bronze.trips_raw.RatecodeID",
+      "bronze.trips_raw.VendorID",
+      "bronze.trips_raw.congestion_surcharge",
+      "bronze.trips_raw.extra",
+      "bronze.trips_raw.fare_amount",
+      "bronze.trips_raw.improvement_surcharge",
+      "bronze.trips_raw.mta_tax",
+      "bronze.trips_raw.passenger_count",
+      "bronze.trips_raw.payment_type",
+      "bronze.trips_raw.store_and_fwd_flag",
+      "bronze.trips_raw.tip_amount",
+      "bronze.trips_raw.tolls_amount",
+      "bronze.trips_raw.total_amount",
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime",
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.agg_hourly_demand.avg_minutes": [
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ],
+    "gold.agg_hourly_demand.avg_mph": [
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime",
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.agg_borough_flows.pu_borough": [
+      "bronze.zones_raw.Borough"
+    ],
+    "gold.agg_borough_flows.do_borough": [
+      "bronze.zones_raw.Borough"
+    ],
+    "gold.agg_borough_flows.trips": [
+      "bronze.trips_raw.Airport_fee",
+      "bronze.trips_raw.DOLocationID",
+      "bronze.trips_raw.PULocationID",
+      "bronze.trips_raw.RatecodeID",
+      "bronze.trips_raw.VendorID",
+      "bronze.trips_raw.congestion_surcharge",
+      "bronze.trips_raw.extra",
+      "bronze.trips_raw.fare_amount",
+      "bronze.trips_raw.improvement_surcharge",
+      "bronze.trips_raw.mta_tax",
+      "bronze.trips_raw.passenger_count",
+      "bronze.trips_raw.payment_type",
+      "bronze.trips_raw.store_and_fwd_flag",
+      "bronze.trips_raw.tip_amount",
+      "bronze.trips_raw.tolls_amount",
+      "bronze.trips_raw.total_amount",
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime",
+      "bronze.trips_raw.trip_distance"
+    ],
+    "gold.agg_borough_flows.revenue": [
+      "bronze.trips_raw.total_amount"
+    ],
+    "gold.agg_borough_flows.avg_fare": [
+      "bronze.trips_raw.fare_amount"
+    ],
+    "gold.agg_borough_flows.avg_minutes": [
+      "bronze.trips_raw.tpep_dropoff_datetime",
+      "bronze.trips_raw.tpep_pickup_datetime"
+    ]
+  },
+  "check": {
+    "silver.trips": {
+      "columns": 30,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "silver.zones": {
+      "columns": 4,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.fact_trip": {
+      "columns": 17,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.dim_zone": {
+      "columns": 4,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.dim_date": {
+      "columns": 5,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.dim_payment_type": {
+      "columns": 2,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.dim_vendor": {
+      "columns": 2,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.dim_rate_code": {
+      "columns": 2,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.agg_daily_zone_revenue": {
+      "columns": 9,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.agg_hourly_demand": {
+      "columns": 6,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    },
+    "gold.agg_borough_flows": {
+      "columns": 6,
+      "missing_from_lineage": [],
+      "not_in_table": []
+    }
+  }
+}

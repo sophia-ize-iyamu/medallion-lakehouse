@@ -1,0 +1,74 @@
+{
+  "run_id": "local-20261223T211344Z",
+  "spark_version": "4.3.0",
+  "tasks": [
+    {
+      "task_key": "verify_sources",
+      "task": "verify_sources",
+      "depends_on": [],
+      "start_offset_s": 0.0,
+      "status": "SUCCESS",
+      "seconds": 0.28
+    },
+    {
+      "task_key": "bronze_ingest",
+      "task": "bronze_ingest",
+      "depends_on": [
+        "verify_sources"
+      ],
+      "start_offset_s": 0.28,
+      "status": "SUCCESS",
+      "seconds": 67.2
+    },
+    {
+      "task_key": "profile_bronze",
+      "task": "profile_bronze",
+      "depends_on": [
+        "bronze_ingest"
+      ],
+      "start_offset_s": 67.48,
+      "status": "SUCCESS",
+      "seconds": 95.37
+    },
+    {
+      "task_key": "silver_trips",
+      "task": "silver_trips",
+      "depends_on": [
+        "bronze_ingest"
+      ],
+      "start_offset_s": 162.85,
+      "status": "SUCCESS",
+      "seconds": 184.72
+    },
+    {
+      "task_key": "gold_star",
+      "task": "gold_star",
+      "depends_on": [
+        "silver_trips"
+      ],
+      "start_offset_s": 347.57,
+      "status": "SUCCESS",
+      "seconds": 117.89
+    },
+    {
+      "task_key": "lineage_history",
+      "task": "lineage_history",
+      "depends_on": [
+        "gold_star"
+      ],
+      "start_offset_s": 465.46,
+      "status": "SUCCESS",
+      "seconds": 23.3
+    },
+    {
+      "task_key": "tuning_benchmark",
+      "task": "tuning_benchmark",
+      "depends_on": [
+        "gold_star"
+      ],
+      "start_offset_s": 488.77,
+      "status": "SUCCESS",
+      "seconds": 249.52
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "name": "medallion-lakehouse-dev",
+  "max_concurrent_runs": 1,
+  "tags": {
+    "project": "medallion-lakehouse"
+  },
+  "job_clusters": [
+    {
+      "job_cluster_key": "etl",
+      "new_cluster": {
+        "spark_version": "17.3.x-scala2.13",
+        "node_type_id": "Standard_D4ds_v5",
+        "num_workers": 2,
+        "data_security_mode": "SINGLE_USER",
+        "spark_conf": {
+          "spark.sql.shuffle.partitions": "64"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "verify_sources",
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "verify_sources",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "bronze_ingest",
+      "depends_on": [
+        {
+          "task_key": "verify_sources"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "bronze_ingest",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "profile_bronze",
+      "depends_on": [
+        {
+          "task_key": "bronze_ingest"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "profile_bronze",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "silver_trips",
+      "depends_on": [
+        {
+          "task_key": "bronze_ingest"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "silver_trips",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "gold_star",
+      "depends_on": [
+        {
+          "task_key": "silver_trips"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "gold_star",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "lineage_history",
+      "depends_on": [
+        {
+          "task_key": "gold_star"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "lineage_history",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    },
+    {
+      "task_key": "tuning_benchmark",
+      "depends_on": [
+        {
+          "task_key": "gold_star"
+        }
+      ],
+      "job_cluster_key": "etl",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/medallion-lakehouse/files/src/run_task.py",
+        "parameters": [
+          "--task",
+          "tuning_benchmark",
+          "--catalog",
+          "main",
+          "--source",
+          "/Volumes/main/landing/tlc",
+          "--results",
+          "/Volumes/main/landing/medallion_results",
+          "--month",
+          "2024-01"
+        ]
+      }
+    }
+  ]
+}

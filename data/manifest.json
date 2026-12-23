@@ -1,0 +1,28 @@
+{
+  "dataset": "NYC TLC Yellow Taxi Trip Records, January 2024",
+  "publisher": "New York City Taxi and Limousine Commission (TLC)",
+  "documentation": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "data_dictionary": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+  "data_dictionary_version": "November 5, 2026",
+  "licence": "NYC open data published by the TLC. The AWS Open Data Registry lists its licence as the City of New York terms of use.",
+  "licence_url": "https://www1.nyc.gov/home/terms-of-use.page",
+  "registry_url": "https://registry.opendata.aws/nyc-tlc-trip-records-pds/",
+  "source_month": "2024-01",
+  "retrieved": "2026-12-23",
+  "files": [
+    {
+      "name": "yellow_tripdata_2024-01.parquet",
+      "role": "trips",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "bytes": 49961641,
+      "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510"
+    },
+    {
+      "name": "taxi_zone_lookup.csv",
+      "role": "zones",
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+    }
+  ]
+}

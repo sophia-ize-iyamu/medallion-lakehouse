@@ -1,0 +1,239 @@
+{
+  "runs": 3,
+  "small_files": 400,
+  "max_file_bytes": 16777216,
+  "zone_id": 132,
+  "layouts": {
+    "written": {
+      "bench.trips_compacted": {
+        "num_files": 400,
+        "size_bytes": 293398940,
+        "partition_columns": []
+      },
+      "bench.trips_by_date": {
+        "num_files": 93,
+        "size_bytes": 270078648,
+        "partition_columns": [
+          "pickup_date"
+        ]
+      },
+      "bench.trips_zordered": {
+        "num_files": 400,
+        "size_bytes": 293398940,
+        "partition_columns": []
+      }
+    },
+    "final": {
+      "bench.trips_small_files": {
+        "num_files": 400,
+        "size_bytes": 293398940,
+        "partition_columns": []
+      },
+      "bench.trips_compacted": {
+        "num_files": 19,
+        "size_bytes": 284861847,
+        "partition_columns": []
+      },
+      "bench.trips_by_date": {
+        "num_files": 31,
+        "size_bytes": 268751638,
+        "partition_columns": [
+          "pickup_date"
+        ]
+      },
+      "bench.trips_zordered": {
+        "num_files": 17,
+        "size_bytes": 281264068,
+        "partition_columns": []
+      }
+    }
+  },
+  "experiments": [
+    {
+      "technique": "OPTIMIZE compaction",
+      "query": "full_month_by_day",
+      "sql": "SELECT pickup_date, COUNT(*) AS trips, SUM(total_amount) AS revenue FROM {table} GROUP BY pickup_date",
+      "before": {
+        "runs_s": [
+          1.96,
+          1.465,
+          1.499
+        ],
+        "median_s": 1.499,
+        "rows": 31,
+        "digest": "28fdb20cd49cf519",
+        "files_read": 400,
+        "bytes_read": 293391564,
+        "joins": [],
+        "table": "bench.trips_small_files",
+        "layout": {
+          "num_files": 400,
+          "size_bytes": 293398940,
+          "partition_columns": []
+        }
+      },
+      "after": {
+        "runs_s": [
+          1.33,
+          1.187,
+          1.321
+        ],
+        "median_s": 1.321,
+        "rows": 31,
+        "digest": "28fdb20cd49cf519",
+        "files_read": 19,
+        "bytes_read": 284898099,
+        "joins": [],
+        "table": "bench.trips_compacted",
+        "layout": {
+          "num_files": 19,
+          "size_bytes": 284861847,
+          "partition_columns": []
+        }
+      },
+      "same_result": true,
+      "speedup": 1.13
+    },
+    {
+      "technique": "Partitioning by pickup_date",
+      "query": "one_day_by_zone",
+      "sql": "SELECT pu_location_id, COUNT(*) AS trips, SUM(fare_amount) AS fares, SUM(tip_amount) AS tips, SUM(total_amount) AS revenue, AVG(trip_minutes) AS minutes FROM {table} WHERE pickup_date = DATE '2024-01-17' GROUP BY pu_location_id",
+      "before": {
+        "runs_s": [
+          0.94,
+          0.859,
+          1.111
+        ],
+        "median_s": 0.94,
+        "rows": 230,
+        "digest": "4e6dfca885a904cc",
+        "files_read": 19,
+        "bytes_read": 284898099,
+        "joins": [],
+        "table": "bench.trips_compacted",
+        "layout": {
+          "num_files": 19,
+          "size_bytes": 284861847,
+          "partition_columns": []
+        }
+      },
+      "after": {
+        "runs_s": [
+          0.888,
+          0.844,
+          0.999
+        ],
+        "median_s": 0.888,
+        "rows": 230,
+        "digest": "4e6dfca885a904cc",
+        "files_read": 1,
+        "bytes_read": 10066329,
+        "joins": [],
+        "table": "bench.trips_by_date",
+        "layout": {
+          "num_files": 31,
+          "size_bytes": 268751638,
+          "partition_columns": [
+            "pickup_date"
+          ]
+        }
+      },
+      "same_result": true,
+      "speedup": 1.06
+    },
+    {
+      "technique": "Z-ORDER by pu_location_id",
+      "query": "one_zone_by_day",
+      "sql": "SELECT pickup_date, COUNT(*) AS trips, SUM(fare_amount) AS fares, SUM(tip_amount) AS tips, SUM(total_amount) AS revenue, AVG(trip_minutes) AS minutes FROM {table} WHERE pu_location_id = 132 GROUP BY pickup_date",
+      "before": {
+        "runs_s": [
+          1.138,
+          0.825,
+          0.82
+        ],
+        "median_s": 0.825,
+        "rows": 31,
+        "digest": "13736a7a3c16123b",
+        "files_read": 19,
+        "bytes_read": 284898099,
+        "joins": [],
+        "table": "bench.trips_compacted",
+        "layout": {
+          "num_files": 19,
+          "size_bytes": 284861847,
+          "partition_columns": []
+        }
+      },
+      "after": {
+        "runs_s": [
+          0.732,
+          0.749,
+          0.869
+        ],
+        "median_s": 0.749,
+        "rows": 31,
+        "digest": "13736a7a3c16123b",
+        "files_read": 2,
+        "bytes_read": 33030144,
+        "joins": [],
+        "table": "bench.trips_zordered",
+        "layout": {
+          "num_files": 17,
+          "size_bytes": 281264068,
+          "partition_columns": []
+        }
+      },
+      "same_result": true,
+      "speedup": 1.1
+    },
+    {
+      "technique": "Broadcast join",
+      "query": "borough_flows",
+      "sql": "SELECT pz.borough AS pu_borough, dz.borough AS do_borough, COUNT(*) AS trips, SUM(f.total_amount) AS revenue FROM {table} f JOIN silver.zones pz ON f.pu_location_id = pz.location_id JOIN silver.zones dz ON f.do_location_id = dz.location_id GROUP BY pz.borough, dz.borough",
+      "before": {
+        "runs_s": [
+          4.452,
+          4.348,
+          4.585
+        ],
+        "median_s": 4.452,
+        "rows": 60,
+        "digest": "1b985e447b7dab39",
+        "files_read": 20,
+        "bytes_read": 284904038,
+        "joins": [
+          "SortMergeJoin"
+        ],
+        "table": "bench.trips_compacted",
+        "layout": {
+          "num_files": 19,
+          "size_bytes": 284861847,
+          "partition_columns": []
+        }
+      },
+      "after": {
+        "runs_s": [
+          1.9,
+          1.949,
+          1.833
+        ],
+        "median_s": 1.9,
+        "rows": 60,
+        "digest": "1b985e447b7dab39",
+        "files_read": 20,
+        "bytes_read": 284904038,
+        "joins": [
+          "BroadcastHashJoin"
+        ],
+        "table": "bench.trips_compacted",
+        "layout": {
+          "num_files": 19,
+          "size_bytes": 284861847,
+          "partition_columns": []
+        }
+      },
+      "same_result": true,
+      "speedup": 2.34
+    }
+  ]
+}

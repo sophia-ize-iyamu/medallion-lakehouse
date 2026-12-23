@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "role": "trips",
+      "name": "yellow_tripdata_2024-01.parquet",
+      "bytes": 49961641,
+      "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+      "matches_manifest": true
+    },
+    {
+      "role": "zones",
+      "name": "taxi_zone_lookup.csv",
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+      "matches_manifest": true
+    }
+  ]
+}

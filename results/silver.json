@@ -1,0 +1,170 @@
+{
+  "trips": {
+    "bronze_rows": 2964624,
+    "duplicates_removed": 0,
+    "rows_checked": 2964624,
+    "silver_rows": 2926127,
+    "quarantined_rows": 38497,
+    "quarantined_this_run": 38497,
+    "reversed_trips_flagged": 30666,
+    "extra_conformed_rows": 631041,
+    "flex_fare_rows": 137965,
+    "rules": [
+      {
+        "rule": "timestamps_present",
+        "action": "fail",
+        "constraint": "pickup_ts IS NOT NULL AND dropoff_ts IS NOT NULL",
+        "description": "Both meter timestamps are present.",
+        "rows": 2964624,
+        "passed": 2964624,
+        "failed": 0,
+        "dropped": 0
+      },
+      {
+        "rule": "zone_ids_present",
+        "action": "fail",
+        "constraint": "pu_location_id IS NOT NULL AND do_location_id IS NOT NULL",
+        "description": "Both taxi zone ids are present.",
+        "rows": 2964624,
+        "passed": 2964624,
+        "failed": 0,
+        "dropped": 0
+      },
+      {
+        "rule": "pickup_in_month",
+        "action": "drop",
+        "constraint": "pickup_ts >= TIMESTAMP_NTZ '2024-01-01 00:00:00' AND pickup_ts < TIMESTAMP_NTZ '2024-02-01 00:00:00'",
+        "description": "The pickup is in the month the file covers.",
+        "rows": 2964624,
+        "passed": 2964606,
+        "failed": 18,
+        "dropped": 18
+      },
+      {
+        "rule": "dropoff_after_pickup",
+        "action": "drop",
+        "constraint": "dropoff_ts > pickup_ts",
+        "description": "The trip has a positive duration.",
+        "rows": 2964624,
+        "passed": 2963754,
+        "failed": 870,
+        "dropped": 870
+      },
+      {
+        "rule": "duration_under_24h",
+        "action": "drop",
+        "constraint": "trip_minutes <= 1440",
+        "description": "The trip is 24 hours or shorter.",
+        "rows": 2964624,
+        "passed": 2964608,
+        "failed": 16,
+        "dropped": 16
+      },
+      {
+        "rule": "distance_0_to_200mi",
+        "action": "drop",
+        "constraint": "trip_distance_mi BETWEEN 0 AND 200",
+        "description": "The meter distance is 0 to 200 miles.",
+        "rows": 2964624,
+        "passed": 2964593,
+        "failed": 31,
+        "dropped": 31
+      },
+      {
+        "rule": "amounts_not_negative",
+        "action": "drop",
+        "constraint": "fare_amount >= 0 AND total_amount >= 0",
+        "description": "The fare and total are 0 or more.",
+        "rows": 2964624,
+        "passed": 2927056,
+        "failed": 37568,
+        "dropped": 37568
+      },
+      {
+        "rule": "vendor_known",
+        "action": "expect",
+        "constraint": "vendor_id IN (1, 2, 6, 7)",
+        "description": "The vendor code is in the dictionary.",
+        "rows": 2964624,
+        "passed": 2964624,
+        "failed": 0,
+        "dropped": 0
+      },
+      {
+        "rule": "passenger_count_present",
+        "action": "expect",
+        "constraint": "passenger_count IS NOT NULL",
+        "description": "The passenger count is set.",
+        "rows": 2964624,
+        "passed": 2824462,
+        "failed": 140162,
+        "dropped": 0
+      },
+      {
+        "rule": "passenger_count_1_to_6",
+        "action": "expect",
+        "constraint": "passenger_count IS NULL OR passenger_count BETWEEN 1 AND 6",
+        "description": "A set passenger count is 1 to 6.",
+        "rows": 2964624,
+        "passed": 2933099,
+        "failed": 31525,
+        "dropped": 0
+      },
+      {
+        "rule": "rate_code_known",
+        "action": "expect",
+        "constraint": "rate_code_id IS NULL OR rate_code_id IN (1, 2, 3, 4, 5, 6, 99)",
+        "description": "A set rate code is in the dictionary.",
+        "rows": 2964624,
+        "passed": 2964624,
+        "failed": 0,
+        "dropped": 0
+      },
+      {
+        "rule": "zones_mapped",
+        "action": "expect",
+        "constraint": "pu_location_id BETWEEN 1 AND 263 AND do_location_id BETWEEN 1 AND 263",
+        "description": "Both zones are mapped zones, not 264 or 265.",
+        "rows": 2964624,
+        "passed": 2933097,
+        "failed": 31527,
+        "dropped": 0
+      },
+      {
+        "rule": "distance_positive",
+        "action": "expect",
+        "constraint": "trip_distance_mi > 0",
+        "description": "The meter distance is above 0.",
+        "rows": 2964624,
+        "passed": 2904253,
+        "failed": 60371,
+        "dropped": 0
+      },
+      {
+        "rule": "total_equals_parts",
+        "action": "expect",
+        "constraint": "total_amount = fare_amount + extra + mta_tax + tip_amount + tolls_amount + improvement_surcharge + COALESCE(congestion_surcharge, 0) + COALESCE(airport_fee, 0)",
+        "description": "The total equals the sum of its parts.",
+        "rows": 2964624,
+        "passed": 2834309,
+        "failed": 130315,
+        "dropped": 0
+      }
+    ]
+  },
+  "zones": {
+    "rows": 265,
+    "rules": [
+      {
+        "rule": "location_id_present",
+        "action": "fail",
+        "constraint": "location_id IS NOT NULL",
+        "description": "Every zone has an id.",
+        "rows": 265,
+        "passed": 265,
+        "failed": 0,
+        "dropped": 0
+      }
+    ]
+  }
+}

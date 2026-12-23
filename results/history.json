@@ -1,0 +1,393 @@
+{
+  "bronze.trips_raw": {
+    "detail": {
+      "num_files": 3,
+      "size_bytes": 61150453,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:14:17",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Append",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 2964624,
+          "numOutputBytes": 61152896,
+          "numFiles": 4
+        }
+      }
+    ]
+  },
+  "bronze.zones_raw": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 7820,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:14:41",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Append",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 265,
+          "numOutputBytes": 7820,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "silver.trips": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 271359968,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:17:56",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 0,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 3379,
+          "numFiles": 1
+        }
+      },
+      {
+        "version": 1,
+        "timestamp": "2026-12-23T16:18:15",
+        "operation": "MERGE",
+        "parameters": {
+          "matchedPredicates": "[]",
+          "predicate": "[\"(trip_id#10929 = trip_id#7754)\"]",
+          "notMatchedPredicates": "[{\"actionType\":\"insert\"}]"
+        },
+        "metrics": {
+          "numOutputRows": 2926127,
+          "numTargetRowsInserted": 2926127,
+          "numSourceRows": 2926127
+        }
+      },
+      {
+        "version": 2,
+        "timestamp": "2026-12-23T16:19:25",
+        "operation": "OPTIMIZE",
+        "parameters": {
+          "predicate": "[]",
+          "zOrderBy": "[]"
+        },
+        "metrics": {
+          "numRemovedBytes": 270942027,
+          "numAddedFiles": 1,
+          "numAddedBytes": 271359968,
+          "numRemovedFiles": 16
+        }
+      }
+    ]
+  },
+  "silver.trips_quarantine": {
+    "detail": {
+      "num_files": 16,
+      "size_bytes": 3829016,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:18:37",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 0,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 3475,
+          "numFiles": 1
+        }
+      },
+      {
+        "version": 1,
+        "timestamp": "2026-12-23T16:18:43",
+        "operation": "MERGE",
+        "parameters": {
+          "matchedPredicates": "[]",
+          "predicate": "[\"(trip_id#15277 = trip_id#7754)\"]",
+          "notMatchedPredicates": "[{\"actionType\":\"insert\"}]"
+        },
+        "metrics": {
+          "numOutputRows": 38497,
+          "numTargetRowsInserted": 38497,
+          "numSourceRows": 38497
+        }
+      }
+    ]
+  },
+  "silver.zones": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 5966,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:16:30",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 265,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 5966,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.fact_trip": {
+    "detail": {
+      "num_files": 3,
+      "size_bytes": 222770430,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:19:47",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 2926127,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 222772334,
+          "numFiles": 4
+        }
+      }
+    ]
+  },
+  "gold.dim_zone": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 5957,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:19:52",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 265,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 5957,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.dim_date": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 1865,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:19:56",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 31,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 1865,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.dim_payment_type": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 875,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:20:17",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 7,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 875,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.dim_vendor": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 876,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:20:35",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 4,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 876,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.dim_rate_code": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 889,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:20:52",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 7,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 889,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.agg_daily_zone_revenue": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 137195,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:21:00",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 6930,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 137195,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.agg_hourly_demand": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 4639,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:21:07",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 168,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 4639,
+          "numFiles": 1
+        }
+      }
+    ]
+  },
+  "gold.agg_borough_flows": {
+    "detail": {
+      "num_files": 1,
+      "size_bytes": 3394,
+      "partition_columns": []
+    },
+    "history": [
+      {
+        "version": 0,
+        "timestamp": "2026-12-23T16:21:14",
+        "operation": "WRITE",
+        "parameters": {
+          "mode": "Overwrite",
+          "partitionBy": "[]"
+        },
+        "metrics": {
+          "numOutputRows": 60,
+          "numRemovedBytes": 0,
+          "numRemovedFiles": 0,
+          "numOutputBytes": 3394,
+          "numFiles": 1
+        }
+      }
+    ]
+  }
+}

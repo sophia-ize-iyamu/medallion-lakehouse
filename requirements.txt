@@ -1,0 +1,7 @@
+# Tested on Python 3.13 and Java 24 (Windows 11). Spark 4 needs Java 17 or later.
+pyspark==4.3.0
+delta-spark==4.5.0
+PyYAML==6.0.5
+pytest==9.2.0
+# Only for make_figures.py
+matplotlib==3.11.2
